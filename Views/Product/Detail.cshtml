@@ -1,0 +1,87 @@
+@model ElectroShop.Models.Product
+@{
+    ViewData["Title"] = Model.Name;
+    var isOutOfStock = Model.StockQuantity == 0;
+}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <div class="es-breadcrumb">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="sep">/</span>
+        <a asp-controller="Product" asp-action="Index">Sản phẩm</a>
+        <span class="sep">/</span>
+        <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a>
+        <span class="sep">/</span>
+        <span class="current">@Model.Name</span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Image -->
+        <div class="col-lg-5">
+            <div class="es-detail-img">
+                <img src="/images/products/@(Model.ProductId).jpg"
+                     alt="@Model.Name"
+                     onerror="this.onerror=null;this.src='/images/products/placeholder.jpg';" />
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div class="col-lg-7">
+            <span class="es-filter-btn active mb-3 d-inline-block es-cursor-default">@Model.Category?.Name</span>
+            <h2 class="fw-bold mb-2 es-tracking-tight">@Model.Name</h2>
+
+            <p class="es-detail-price my-3">@Model.Price.ToString("N0")₫</p>
+
+            <!-- Stock -->
+            <p class="mb-3">
+                @if (isOutOfStock)
+                {
+                    <span class="es-stock-out"><i class="bi bi-x-circle me-1"></i>Hết hàng</span>
+                }
+                else
+                {
+                    <span class="es-stock-ok"><i class="bi bi-check-circle me-1"></i>Còn hàng (@Model.StockQuantity SP)</span>
+                }
+            </p>
+
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <p class="text-muted mb-3 es-font-sm">@Model.Description</p>
+            }
+
+            <!-- Specifications -->
+            @if (!string.IsNullOrEmpty(Model.Specifications))
+            {
+                <div class="es-detail-specs mb-3">
+                    <h6><i class="bi bi-cpu me-1"></i>Cấu hình kỹ thuật</h6>
+                    @foreach (var spec in Model.Specifications.Split('|'))
+                    {
+                        <p>• @spec.Trim()</p>
+                    }
+                </div>
+            }
+
+            <!-- Add to Cart -->
+            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.ProductId" />
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    <div class="es-qty-group">
+                        <input type="number" name="quantity" value="1" min="1" max="@Model.StockQuantity"
+                               @(isOutOfStock ? "disabled" : "") />
+                    </div>
+                    <button type="submit" class="es-btn-primary @(isOutOfStock ? "disabled" : "")"
+                            @(isOutOfStock ? "disabled" : "")>
+                        <i class="bi bi-bag-plus"></i>
+                        @(isOutOfStock ? "Hết hàng" : "Thêm vào giỏ hàng")
+                    </button>
+                </div>
+            </form>
+
+            <a asp-controller="Product" asp-action="Index" class="es-btn-outline mt-3 d-inline-block">
+                <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>

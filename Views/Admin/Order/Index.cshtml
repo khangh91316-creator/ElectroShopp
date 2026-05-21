@@ -1,0 +1,108 @@
+@model IEnumerable<ElectroShop.Models.Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    var orderService = ViewBag.OrderService as ElectroShop.Services.IOrderService;
+}
+
+<div class="container py-4">
+    <!-- Admin Header -->
+    <div class="es-admin-header d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2"></i>Quản lý đơn hàng</h4>
+            <p class="mb-0 es-font-xs es-opacity-70">Cập nhật trạng thái đơn hàng theo luồng xử lý</p>
+        </div>
+        <span class="badge bg-light text-dark fs-6">@Model.Count() đơn</span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="es-admin-table">
+            <div class="es-empty">
+                <div class="es-empty-icon"><i class="bi bi-inbox"></i></div>
+                <h4>Chưa có đơn hàng</h4>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="es-admin-table">
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Khách hàng</th>
+                            <th>SĐT</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var nextStatuses = orderService?.GetNextValidStatuses(order.Status) ?? new List<ElectroShop.Models.OrderStatus>();
+                            var badgeClass = orderService?.GetStatusBadgeClass(order.Status) ?? "";
+                            var isTerminal = order.Status == ElectroShop.Models.OrderStatus.Completed
+                                          || order.Status == ElectroShop.Models.OrderStatus.DeliveredFailed;
+                            <tr>
+                                <td><strong>#@order.OrderId</strong></td>
+                                <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                <td class="fw-semibold">@order.CustomerName</td>
+                                <td>@order.Phone</td>
+                                <td class="fw-bold text-accent">@order.TotalAmount.ToString("N0")₫</td>
+                                <td><span class="es-badge @badgeClass">@(orderService?.GetStatusDisplayName(order.Status))</span></td>
+                                <td class="text-end">
+                                    <div class="d-flex gap-1 justify-content-end flex-wrap">
+                                        <a href="/Admin/Order/Detail/@order.OrderId" class="es-btn-sm es-btn-view" title="Xem chi tiết">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (nextStatuses.Any())
+                                        {
+                                            @foreach (var next in nextStatuses)
+                                            {
+                                                var btnClass = next switch {
+                                                    ElectroShop.Models.OrderStatus.Shipping => "es-btn-action-info",
+                                                    ElectroShop.Models.OrderStatus.DeliveredSuccess => "es-btn-action-success",
+                                                    ElectroShop.Models.OrderStatus.DeliveredFailed => "es-btn-action-danger",
+                                                    ElectroShop.Models.OrderStatus.Completed => "es-btn-action-complete",
+                                                    _ => "es-btn-update"
+                                                };
+                                                var iconClass = next switch {
+                                                    ElectroShop.Models.OrderStatus.Shipping => "bi-truck",
+                                                    ElectroShop.Models.OrderStatus.DeliveredSuccess => "bi-check-circle",
+                                                    ElectroShop.Models.OrderStatus.DeliveredFailed => "bi-x-circle",
+                                                    ElectroShop.Models.OrderStatus.Completed => "bi-check-all",
+                                                    _ => "bi-arrow-right-circle"
+                                                };
+                                                <form action="/Admin/Order/UpdateStatus" method="post" class="m-0"
+                                                      onsubmit="return confirm('Chuyển đơn hàng #@order.OrderId sang &quot;@(orderService?.GetStatusDisplayName(next))&quot;?')">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="orderId" value="@order.OrderId" />
+                                                    <input type="hidden" name="newStatus" value="@((int)next)" />
+                                                    <button type="submit" class="es-btn-sm @btnClass">
+                                                        <i class="bi @iconClass"></i>
+                                                        @(orderService?.GetStatusDisplayName(next))
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else if (isTerminal)
+                                        {
+                                            var terminalIcon = order.Status == ElectroShop.Models.OrderStatus.Completed ? "bi-check-all" : "bi-x-circle";
+                                            var terminalText = order.Status == ElectroShop.Models.OrderStatus.Completed ? "Đã hoàn tất" : "Giao thất bại";
+                                            <button class="es-btn-sm es-btn-disabled" disabled title="Không thể thay đổi trạng thái">
+                                                <i class="bi @terminalIcon"></i> @terminalText
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,56 @@
+@model ElectroShop.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="es-auth-card">
+                <div class="text-center mb-4">
+                    <div class="es-auth-icon">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h4 class="fw-bold">Đăng nhập</h4>
+                    <p class="text-muted es-font-sm">Đăng nhập để mua hàng và quản lý đơn hàng</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger es-font-sm py-2">
+                            @Html.ValidationSummary(true, "", new { @class = "mb-0" })
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="es-form-label">Email</label>
+                        <input asp-for="Email" class="form-control es-form-control" placeholder="email@example.com" />
+                        <span asp-validation-for="Email" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="es-form-label">Mật khẩu</label>
+                        <input asp-for="Password" class="form-control es-form-control" placeholder="••••••" />
+                        <span asp-validation-for="Password" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <button type="submit" class="es-btn-primary w-100 mb-3">
+                        <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                    </button>
+
+                    <p class="text-center text-muted es-font-sm mb-0">
+                        Chưa có tài khoản? <a href="/Account/Register" class="fw-semibold">Đăng ký ngay</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

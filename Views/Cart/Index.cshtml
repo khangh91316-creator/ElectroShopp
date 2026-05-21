@@ -1,0 +1,111 @@
+@model ElectroShop.Models.CartViewModel
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{ ViewData["Title"] = "Giỏ hàng"; }
+
+<div class="container py-4">
+    <h1 class="es-section-title mb-4"><i class="bi bi-bag me-2"></i>Giỏ hàng</h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="es-empty">
+            <div class="es-empty-icon"><i class="bi bi-bag-x"></i></div>
+            <h4>Giỏ hàng trống</h4>
+            <p>Bạn chưa thêm sản phẩm nào vào giỏ hàng.</p>
+            <a asp-controller="Product" asp-action="Index" class="es-btn-primary mt-2">
+                <i class="bi bi-grid-3x3-gap"></i> Mua sắm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="es-cart-table">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="w-50">Sản phẩm</th>
+                                <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td data-label="Sản phẩm">
+                                        <div class="d-flex align-items-center gap-3">
+                                            @{
+                                                var localPath = System.IO.Path.Combine(Env.WebRootPath, "images", "products", $"{item.ProductId}.jpg");
+                                                var localUrl = $"/images/products/{item.ProductId}.jpg";
+                                            }
+                                            @if (System.IO.File.Exists(localPath))
+                                            {
+                                                <img src="@localUrl" alt="@item.ProductName" class="cart-product-img" />
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                            {
+                                                <img src="@item.ImageUrl" alt="@item.ProductName" class="cart-product-img" />
+                                            }
+                                            else
+                                            {
+                                                <img src="/images/products/placeholder.jpg" alt="@item.ProductName" class="cart-product-img" />
+                                            }
+                                            <span class="cart-product-name">@item.ProductName</span>
+                                        </div>
+                                    </td>
+                                    <td data-label="Đơn giá">@item.UnitPrice.ToString("N0")₫</td>
+                                    <td data-label="Số lượng">
+                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <div class="es-cart-qty">
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1" />
+                                                <button type="submit" class="qty-btn"><i class="bi bi-arrow-repeat"></i></button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td data-label="Thành tiền" class="es-subtotal">@item.SubTotal.ToString("N0")₫</td>
+                                    <td>
+                                        <form asp-controller="Cart" asp-action="RemoveItem" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <button type="submit" class="es-btn-remove"
+                                                    onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?')">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cart Summary -->
+            <div class="col-lg-4">
+                <div class="es-cart-summary">
+                    <h5 class="fw-bold mb-3">Tóm tắt đơn hàng</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Số lượng:</span>
+                        <span class="fw-semibold">@Model.ItemCount sản phẩm</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-bold">Tổng cộng:</span>
+                        <span class="es-cart-total">@Model.Total.ToString("N0")₫</span>
+                    </div>
+                    <a asp-controller="Checkout" asp-action="Index" class="es-btn-accent w-100 d-block text-center">
+                        <i class="bi bi-credit-card me-1"></i>Tiến hành đặt hàng
+                    </a>
+                    <a asp-controller="Product" asp-action="Index" class="es-btn-outline w-100 d-block text-center mt-2">
+                        <i class="bi bi-arrow-left me-1"></i>Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

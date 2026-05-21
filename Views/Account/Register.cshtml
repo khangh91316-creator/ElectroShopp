@@ -1,0 +1,67 @@
+@model ElectroShop.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="es-auth-card">
+                <div class="text-center mb-4">
+                    <div class="es-auth-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+                    <h4 class="fw-bold">Tạo tài khoản</h4>
+                    <p class="text-muted es-font-sm">Đăng ký để bắt đầu mua sắm tại ElectroShop</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger es-font-sm py-2">
+                            @Html.ValidationSummary(true, "", new { @class = "mb-0" })
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="es-form-label">Họ tên</label>
+                        <input asp-for="FullName" class="form-control es-form-control" placeholder="Nguyễn Văn A" />
+                        <span asp-validation-for="FullName" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="es-form-label">Email</label>
+                        <input asp-for="Email" class="form-control es-form-control" placeholder="email@example.com" />
+                        <span asp-validation-for="Email" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="es-form-label">Mật khẩu</label>
+                        <input asp-for="Password" class="form-control es-form-control" placeholder="Tối thiểu 6 ký tự" />
+                        <span asp-validation-for="Password" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="es-form-label">Xác nhận mật khẩu</label>
+                        <input asp-for="ConfirmPassword" class="form-control es-form-control" placeholder="Nhập lại mật khẩu" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger es-font-xs"></span>
+                    </div>
+
+                    <button type="submit" class="es-btn-primary w-100 mb-3">
+                        <i class="bi bi-person-check"></i> Đăng ký
+                    </button>
+
+                    <p class="text-center text-muted es-font-sm mb-0">
+                        Đã có tài khoản? <a href="/Account/Login" class="fw-semibold">Đăng nhập</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

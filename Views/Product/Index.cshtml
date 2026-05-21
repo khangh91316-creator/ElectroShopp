@@ -1,0 +1,77 @@
+@model IEnumerable<ElectroShop.Models.Product>
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var categories = ViewBag.Categories as IEnumerable<ElectroShop.Models.Category>;
+    var currentCategory = ViewBag.CurrentCategory as int?;
+    var currentSearch = ViewBag.CurrentSearch as string;
+}
+
+<div class="container py-4">
+    <!-- Header + Search -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-5">
+            <h1 class="es-section-title mb-0">Sản phẩm</h1>
+            <p class="text-muted small mb-0 mt-1">@Model.Count() sản phẩm</p>
+        </div>
+        <div class="col-md-7">
+            <form asp-action="Index" method="get" class="es-search">
+                <input type="text" name="search" value="@currentSearch" class="form-control"
+                       placeholder="Tìm kiếm sản phẩm..." />
+                <button type="submit"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Index" class="es-filter-btn @(currentCategory == null && string.IsNullOrEmpty(currentSearch) ? "active" : "")">Tất cả</a>
+        @if (categories != null)
+        {
+            @foreach (var cat in categories)
+            {
+                <a asp-action="Index" asp-route-categoryId="@cat.CategoryId"
+                   class="es-filter-btn @(currentCategory == cat.CategoryId ? "active" : "")">@cat.Name</a>
+            }
+        }
+    </div>
+
+    <!-- Product Grid -->
+    @if (!Model.Any())
+    {
+        <div class="es-empty">
+            <div class="es-empty-icon"><i class="bi bi-search"></i></div>
+            <h4>Không tìm thấy sản phẩm</h4>
+            <p>Hãy thử từ khóa khác hoặc xem tất cả sản phẩm.</p>
+            <a asp-action="Index" class="es-btn-primary mt-2"><i class="bi bi-arrow-left"></i> Xem tất cả</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+            @foreach (var product in Model)
+            {
+                <div class="col">
+                    <div class="es-card h-100">
+                        <div class="card-img-wrap">
+                            <img src="/images/products/@(product.ProductId).jpg"
+                                 alt="@product.Name"
+                                 onerror="this.onerror=null;this.src='/images/products/placeholder.jpg';" />
+                            @if (product.StockQuantity == 0)
+                            {
+                                <span class="out-badge">Hết hàng</span>
+                            }
+                            <span class="cat-badge">@product.Category?.Name</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <p class="product-name">@product.Name</p>
+                            <p class="product-price mt-auto mb-2">@product.Price.ToString("N0")₫</p>
+                            <a asp-action="Detail" asp-route-id="@product.ProductId" class="btn-detail">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
